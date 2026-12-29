@@ -1,9 +1,4 @@
 streamlit
 pandas
-numpy 
-plotly
-biopython 
+biopython
 py3Dmol
-matplotlib 
-stmol
-ipython_genutils

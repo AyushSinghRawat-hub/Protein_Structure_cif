@@ -1,14 +1,15 @@
 import streamlit as st
-import py3Dmol
-from stmol import showmol
-import requests
+from pathlib import Path
 from io import StringIO
 import tempfile
 import os
 from Bio.PDB import MMCIFParser, PDBList, PDBIO
 from Bio.PDB.MMCIF2Dict import MMCIF2Dict
-import matplotlib.pyplot as plt
 import pandas as pd
+
+from structure_view import COLOR_SCHEMES, STYLES, render_mol, show_mol
+
+EXAMPLE_FILE = Path(__file__).parent.parent / "7r6r_sample_3.cif"
 
 # Set page configuration
 st.set_page_config(
@@ -70,28 +71,6 @@ def parse_cif_file(cif_content):
         st.error(f"Error parsing CIF file: {e}")
         return None
 
-# Function to create 3D visualization
-def render_mol(cif_content, style='cartoon', surface=False, width=800, height=400):
-    """Render the molecular structure using py3Dmol"""
-    viewer = py3Dmol.view(width=width, height=height)
-    viewer.addModel(cif_content, 'cif')
-    
-    if style == 'cartoon':
-        viewer.setStyle({'cartoon': {'color': 'spectrum'}})
-    elif style == 'stick':
-        viewer.setStyle({'stick': {}})
-    elif style == 'sphere':
-        viewer.setStyle({'sphere': {'radius': 0.5}})
-    elif style == 'line':
-        viewer.setStyle({'line': {}})
-    
-    if surface:
-        viewer.addSurface(py3Dmol.VDW, {'opacity': 0.7, 'color': 'white'})
-    
-    viewer.zoomTo()
-    viewer.setBackgroundColor('white')
-    return viewer
-
 # Main app functionality
 def main():
     # Sidebar for controls
@@ -101,9 +80,17 @@ def main():
         # File upload
         uploaded_file = st.file_uploader("Upload CIF file", type=['cif'])
         
+        # An uploaded file replaces the example
+        cif_content = None
         if uploaded_file is not None:
+            st.session_state.show_example = False
             cif_content = uploaded_file.getvalue().decode("utf-8")
-            
+            file_name = uploaded_file.name
+        elif st.session_state.get("show_example"):
+            cif_content = EXAMPLE_FILE.read_text(encoding="utf-8")
+            file_name = EXAMPLE_FILE.name
+        
+        if cif_content is not None:
             # Parse file information
             file_info = parse_cif_file(cif_content)
             
@@ -118,7 +105,7 @@ def main():
             st.markdown("### 🎨 Visualization Options")
             style_option = st.selectbox(
                 "Representation style",
-                ['cartoon', 'stick', 'sphere', 'line'],
+                STYLES,
                 index=0
             )
             
@@ -128,7 +115,7 @@ def main():
             # Color options
             color_option = st.selectbox(
                 "Color scheme",
-                ['spectrum', 'chain', 'element', 'residue'],
+                COLOR_SCHEMES,
                 index=0
             )
             
@@ -138,28 +125,27 @@ def main():
             show_hydrogens = st.checkbox("Show hydrogen atoms", value=False)
 
     # Main content area - Full width for structure visualization
-    if uploaded_file is not None:
+    if cif_content is not None:
         st.markdown("### 🎭 3D Structure Visualization")
         
         # Use container for full width
         with st.container():
-            # Create visualization in full width - use much larger width for full coverage
             viewer = render_mol(
                 cif_content, 
                 style=style_option, 
+                color=color_option,
                 surface=show_surface,
-                width=1800,
-                height=600
+                sidechains=show_sidechains,
+                hetero=show_hetero,
+                hydrogens=show_hydrogens
             )
-            
-            # Show the molecule in full width with container width
-            showmol(viewer, height=600, width=1800)
+            show_mol(viewer)
         
         # Download button for the structure
         st.download_button(
             label="📥 Download CIF File",
             data=cif_content,
-            file_name=uploaded_file.name,
+            file_name=file_name,
             mime="chemical/x-cif"
         )
         
@@ -220,8 +206,8 @@ def main():
         # Example structure
         st.markdown("### 🔍 Example Structure")
         if st.button("Load example structure (7R6R)"):
-            # You can replace this with actual CIF content or a URL
-            st.info("Example loading functionality would go here")
+            st.session_state.show_example = True
+            st.rerun()
 
 # Run the app
 if __name__ == "__main__":

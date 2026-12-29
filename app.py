@@ -8,6 +8,8 @@ import tempfile
 import shutil
 from datetime import datetime
 
+from structure_view import render_mol, show_mol
+
 # Configure page
 st.set_page_config(
     page_title="Protenix Protein Structure Prediction",
@@ -42,6 +44,11 @@ def save_json_file(uploaded_file) -> str:
         st.error(f"Failed to save JSON file: {str(e)}")
         return None
 
+def get_predict_command() -> str:
+    """Protenix 1.0 renamed the command "predict" to "pred", so find out which one is installed"""
+    result = subprocess.run(["protenix", "pred", "--help"], capture_output=True)
+    return "pred" if result.returncode == 0 else "predict"
+
 def run_protenix_prediction(json_path: str) -> tuple:
     """Run Protenix prediction command and return success status and output"""
     try:
@@ -52,7 +59,7 @@ def run_protenix_prediction(json_path: str) -> tuple:
         
         # Construct the command
         cmd = [
-            "protenix", "predict",
+            "protenix", get_predict_command(),
             "--input", json_path,
             "--out_dir", OUTPUT_DIR,
             "--seeds", "101",
@@ -137,35 +144,13 @@ def get_output_files() -> dict:
     return files_dict
 
 def display_protein_structure(cif_file_path: str):
-    """Display protein structure using Streamlit Molstar or fallback"""
+    """Display protein structure in 3D"""
     try:
         with open(cif_file_path, 'r') as f:
             cif_content = f.read()
         
-        # Try to use streamlit-molstar if available
-        try:
-            from streamlit_molstar import st_molstar
-            
-            # Create a short, unique key to avoid "File name too long" error
-            file_hash = str(hash(cif_file_path))[-8:]  # Last 8 chars of hash
-            short_key = f"mol_{file_hash}"
-            
-            st_molstar(
-                cif_content,
-                height=600,
-                key=short_key
-            )
-            
-        except ImportError:
-            st.warning("📦 streamlit-molstar not installed. Install with: `pip install streamlit-molstar`")
-            
-            # Fallback: display file info and content preview
-            st.info(f"📁 CIF file: {os.path.basename(cif_file_path)}")
-            st.text(f"Size: {len(cif_content)} characters")
-            
-            with st.expander("🔍 View CIF content (first 1000 characters)"):
-                st.code(cif_content[:1000] + ("..." if len(cif_content) > 1000 else ""), language='text')
-                
+        show_mol(render_mol(cif_content))
+        
     except Exception as e:
         st.error(f"Error displaying structure: {str(e)}")
 
