@@ -1,43 +1,36 @@
 # Protein Structure Viewer 🧬
 
-A powerful **Streamlit-based** web application for visualizing and analyzing protein structures from CIF files.  
-This interactive tool provides comprehensive **3D visualization** and **structural analysis** capabilities.
+Predict protein structures with [Protenix](https://github.com/bytedance/Protenix) and explore them in 3D, in a Streamlit app.
 
----
+![Demo: a predicted protein bound to DNA, rotating in cartoon, stick and sphere style](protein-viewer-demo.gif)
 
-## 🚀 Features
+The demo shows `7r6r_sample_3.cif` from this repository, a Protenix prediction of a protein with two DNA strands.
 
-### 🎭 3D Visualization
-- Interactive molecular structure viewer using **py3Dmol**
-- Multiple representation styles: *Cartoon, Ribbon, Stick, Sphere, Line*
-- Customizable color schemes: *Spectrum, Chain, Element, Residue*
-- Molecular surface display options
-- Sidechain and hetero atom visibility controls
+## What it does
 
-### 📊 Structural Analysis
-- Unit cell parameter extraction  
-- Residue composition analysis  
-- Chain, residue, and atom counting  
-- Resolution and refinement statistics  
-- Experimental data visualization  
+**Prediction page** (`app.py`)
+- Upload a Protenix input file (JSON) and start the prediction from the browser
+- Follow the Protenix output while it runs
+- Open and download the result files
 
-### 💾 Data Management
-- CIF file upload and parsing  
-- Download original CIF files  
-- Export to PDB format  
-- Structure metadata display  
+**Viewer page** (`pages/cif_viewer.py`)
+- Upload a CIF file and rotate or zoom the structure in 3D
+- Switch between cartoon, stick, sphere and line style, and show the molecular surface
+- See details from the file and count chains, residues and atoms
 
-### ⚙️ Customization
-- Adjustable background colors  
-- Opacity controls  
-- Multiple viewing angles  
-- Real-time rendering updates  
+## Run it
 
----
+```bash
+git clone https://github.com/AyushSinghRawat-hub/Protein_Structure_cif.git
+cd Protein_Structure_cif
+pip install -r requirements.txt
+streamlit run app.py
+```
 
-## 🛠️ Installation
+Open **cif viewer** in the sidebar and upload `7r6r_sample_3.cif` to try it. The viewer doesn't need Protenix.
 
-### Prerequisites
-- Python 3.8+  
-- pip package manager  
+To run predictions, Protenix must be installed on the same machine. The app uses the command from the versions before
+1.0: `pip install "protenix>=0.5.5,<1"`. To see a predicted structure in 3D, download its CIF file and open it in the
+viewer page.
 
+The app has no login, so don't put the prediction page on a public server without adding one.

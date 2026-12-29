@@ -6,7 +6,6 @@ import glob
 from pathlib import Path
 import tempfile
 import shutil
-import time
 from datetime import datetime
 
 # Configure page
@@ -20,17 +19,6 @@ st.set_page_config(
 # Configuration
 OUTPUT_DIR = "./output"
 EXAMPLES_DIR = "./examples"
-
-# Simple authentication credentials (In production, use proper authentication)
-VALID_CREDENTIALS = {
-    "admin@example.com": "password123",
-    "user@example.com": "userpass",
-    # Add more users as needed
-}
-
-def authenticate_user(email: str, password: str) -> bool:
-    """Simple authentication check"""
-    return VALID_CREDENTIALS.get(email) == password
 
 def save_json_file(uploaded_file) -> str:
     """Save uploaded JSON file to examples directory"""
@@ -211,45 +199,6 @@ def display_file_content(file_path: str, file_type: str):
 def main():
     st.title("🧬 Protenix Protein Structure Prediction")
     st.markdown("*EC2 Server Implementation*")
-    st.markdown("---")
-    
-    # Initialize session state
-    if 'authenticated' not in st.session_state:
-        st.session_state.authenticated = False
-    if 'username' not in st.session_state:
-        st.session_state.username = ""
-    
-    # Authentication section
-    if not st.session_state.authenticated:
-        st.header("🔐 User Authentication")
-        
-        with st.form("login_form"):
-            email = st.text_input("Email", placeholder="user@example.com")
-            password = st.text_input("Password", type="password")
-            
-            login_button = st.form_submit_button("🚀 Login", type="primary")
-            
-            if login_button:
-                if authenticate_user(email, password):
-                    st.session_state.authenticated = True
-                    st.session_state.username = email.split('@')[0]
-                    st.success("✅ Authentication successful!")
-                    time.sleep(1)
-                    st.rerun()
-                else:
-                    st.error("❌ Invalid credentials. Please try again.")
-        return
-    
-    # Main application header
-    col1, col2 = st.columns([3, 1])
-    with col1:
-        st.success(f"✅ Logged in as: {st.session_state.username}")
-    with col2:
-        if st.button("🚪 Logout"):
-            st.session_state.authenticated = False
-            st.session_state.username = ""
-            st.rerun()
-    
     st.markdown("---")
     
     # File upload section
